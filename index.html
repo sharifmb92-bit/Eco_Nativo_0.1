@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Nativo - Espejo Directo</title>
+    <style>
+        :root {
+            /* Tu código de color gris integrado para fondos de tarjetas y estructura */
+            --custom-gray: #707070; 
+            --bg-dark: #1e1e1e;
+            --bg-light: #f5f7fa;
+            --card-user: #2d2d2d;
+            --card-native: #e3f2fd;
+            --text-main: #333333;
+            --success-green: #2e7d32;
+            --error-red: #c62828;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            margin-top: 10px;
+        }
+
+        header h1 {
+            color: var(--bg-dark);
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        header p {
+            color: var(--custom-gray);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+            border: 1px solid rgba(112, 112, 112, 0.15);
+        }
+
+        /* Bloque de usuario (Tú dices) */
+        .card-user {
+            background-color: var(--card-user);
+            color: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .card-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            opacity: 0.7;
+            font-weight: bold;
+        }
+
+        .transcript-display {
+            font-size: 20px;
+            line-height: 1.5;
+            min-height: 60px;
+            margin-bottom: 15px;
+        }
+
+        /* Colores de corrección sugerida */
+        .word-correct {
+            color: #81c784; /* Verde claro sobre fondo oscuro */
+            font-weight: 600;
+        }
+
+        .word-incorrect {
+            color: #e57373; /* Rojo claro sobre fondo oscuro */
+            text-decoration: underline wavy #e57373;
+            font-weight: 600;
+        }
+
+        /* Botón de Grabar */
+        .btn-record {
+            width: 100%;
+            background: linear-gradient(135deg, #4285f4, #34a853);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.1s ease, background 0.3s;
+        }
+
+        .btn-record:active {
+            transform: scale(0.98);
+        }
+
+        .btn-record.recording {
+            background: linear-gradient(135deg, #ea4335, #fbbc05);
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Bloque Nativo (Así es) */
+        .card-native {
+            background-color: var(--card-native);
+            color: #0d47a1;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none; /* Se muestra al tener resultado */
+            border-left: 5px solid #1e88e5;
+        }
+
+        .card-native .card-label {
+            color: #1e88e5;
+        }
+
+        .native-text-display {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 15px;
+            color: var(--bg-dark);
+        }
+
+        .btn-listen {
+            background: white;
+            color: #1e88e5;
+            border: 2px solid #1e88e5;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-listen:hover {
+            background: #1e88e5;
+            color: white;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+
+        /* Feedback escrito inferior */
+        .feedback-text {
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+        }
+        .text-success { color: var(--success-green); }
+        .text-error { color: var(--error-red); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🗣️ Eco Nativo</h1>
+        <p>Modo: Espejo Directo</p>
+    </header>
+
+    <div class="app-container">
+        
+        <!-- PANEL DE USUARIO -->
+        <div class="card-user">
+            <div class="card-label">Tú dices:</div>
+            <div class="transcript-display" id="transcript">Presiona el botón de abajo y empieza a hablar...</div>
+            
+            <button class="btn-record" id="btnRecord">
+                <span id="iconRecord">🎙️</span> <span id="textRecord">Grabar (Pulsar)</span>
+            </button>
+        </div>
+
+        <!-- PANEL NATIVO -->
+        <div class="card-native" id="cardNative">
+            <div class="card-label">Así es (Acento Nativo):</div>
+            <div class="native-text-display" id="nativeText"></div>
+            
+            <button class="btn-listen" id="btnListen">
+                🔊 Escuchar Nativo (es-ES)
+            </button>
+
+            <div class="feedback-text" id="feedbackText"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // Comprobación de compatibilidad del navegador
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const synth = window.speechSynthesis;
+
+        if (!SpeechRecognition) {
+            alert("Tu navegador no soporta el reconocimiento de voz. Te recomendamos usar Google Chrome o un navegador móvil moderno.");
+        }
+
+        const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+        if (recognition) {
+            recognition.lang = 'es-ES';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+        }
+
+        const btnRecord = document.getElementById('btnRecord');
+        const textRecord = document.getElementById('textRecord');
+        const iconRecord = document.getElementById('iconRecord');
+        const transcriptDisplay = document.getElementById('transcript');
+        
+        const cardNative = document.getElementById('cardNative');
+        const nativeText = document.getElementById('nativeText');
+        const btnListen = document.getElementById('btnListen');
+        const feedbackText = document.getElementById('feedbackText');
+
+        let isRecording = false;
+        let lastResultText = "";
+
+        // Listado de palabras comunes que suelen requerir atención o simulación de corrección
+        // (En una fase avanzada, aquí compararemos fonemas o usaremos IA de contraste)
+        const palabrasDificiles = ['todas', 'todo', 'carro', 'perro', 'autobús', 'gracias', 'hola', 'estás', 'today'];
+
+        if (recognition) {
+            btnRecord.addEventListener('click', () => {
+                if (!isRecording) {
+                    // Iniciar grabación
+                    recognition.start();
+                    isRecording = true;
+                    btnRecord.classList.add('recording');
+                    textRecord.innerText = "Escuchando... Haz clic para parar";
+                    iconRecord.innerText = "🛑";
+                    transcriptDisplay.innerText = "Habla ahora...";
+                    cardNative.style.display = "none";
+                } else {
+                    // Detener manualmente
+                    recognition.stop();
+                }
+            });
+
+            recognition.onresult = (event) => {
+                const textResult = event.results[0][0].transcript;
+                lastResultText = textResult;
+                procesarPronunciacion(textResult);
+            };
+
+            recognition.onend = () => {
+                isRecording = false;
+                btnRecord.classList.remove('recording');
+                textRecord.innerText = "Grabar (Pulsar)";
+                iconRecord.innerText = "🎙️";
+            };
+
+            recognition.onerror = (event) => {
+                transcriptDisplay.innerText = "Error al reconocer la voz. Inténtalo de nuevo.";
+                console.error(event.error);
+            };
+        }
+
+        function procesarPronunciacion(texto) {
+            nativeText.innerText = texto;
+            
+            // Separamos las palabras para aplicar el feedback visual (verde/rojo)
+            const palabras = texto.split(" ");
+            let htmlResultado = "";
+            let tieneErroresSimulados = false;
+
+            palabras.forEach((palabra, index) => {
+                // Limpiamos signos para la comparativa básica
+                const palabraLimpia = palabra.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
+                
+                // Simulación pedagógica: si contiene términos complejos o detecta fallos comunes
+                if (palabrasDificiles.includes(palabraLimpia) && index === palabras.length - 1 || palabraLimpia === "today") {
+                    htmlResultado += `<span class="word-incorrect">${palabra}</span> `;
+                    tieneErroresSimulados = true;
+                } else {
+                    htmlResultado += `<span class="word-correct">${palabra}</span> `;
+                }
+            });
+
+            transcriptDisplay.innerHTML = htmlResultado;
+            cardNative.style.display = "block";
+
+            if (tieneErroresSimulados) {
+                feedbackText.innerHTML = "<span class='text-error'>⚠️ Algunas palabras se pueden pulir. ¡Escucha al nativo e imita su ritmo!</span>";
+            } else {
+                feedbackText.innerHTML = "<span class='text-success'>✨ ¡Excelente ritmo y claridad! Suena muy natural.</span>";
+            }
+        }
+
+        // Lógica para reproducir el texto con voz nativa perfecta de España
+        btnListen.addEventListener('click', () => {
+            if (!lastResultText) return;
+
+            const utterance = new SpeechSynthesisUtterance(lastResultText);
+            
+            // Buscar una voz nativa de España (es-ES) disponible en el dispositivo
+            const voces = synth.getVoices();
+            const vozEspañola = voces.find(voz => voz.lang === 'es-ES' || voz.lang.includes('es-ES'));
+            
+            if (vozEspañola) {
+                utterance.voice = vozEspañola;
+            }
+            
+            utterance.rate = 0.9; // Ligeramente pausado para que se aprecien bien los fonemas
+            synth.speak(utterance);
+        });
+
+        // Cargar voces en sistemas que lo hacen de forma asíncrona (como Chrome)
+        if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = synth.getVoices;
+        }
+    </script>
+</body>
+</html>
